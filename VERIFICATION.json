@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "verified_outputs": [
+    "performance.csv",
+    "healthy_false_isc.csv",
+    "bias_false_isc.csv",
+    "prior_glr_boundaries.csv",
+    "prior_vs_empirical_r50.csv",
+    "empirical_r50.csv",
+    "closed_form_consistency.csv",
+    "engineering_precision_summary.csv",
+    "Fig2_design_chart_origin.csv"
+  ],
+  "rule_threshold_check": [
+    {
+      "bound_c": 0.2,
+      "threshold": 11.919293187158612,
+      "identified": 118,
+      "windows": 127
+    },
+    {
+      "bound_c": 0.35,
+      "threshold": 11.919293187158612,
+      "identified": 119,
+      "windows": 127
+    },
+    {
+      "bound_c": 0.5,
+      "threshold": 11.919293187158612,
+      "identified": 118,
+      "windows": 127
+    }
+  ],
+  "scope": "Reaggregation of frozen scores and design inputs; no new raw-data injection or model fitting.",
+  "date": "2026-12-20",
+  "method_tests": {
+    "passed": true,
+    "count": 12
+  },
+  "environment": "Existing macOS Python 3.12 bms environment; not a new environment installation.",
+  "optional_monte_carlo_calibration_replay": "Implementation supplied; full replay not run during release packaging.",
+  "publication_status": "Prepared local release; not evidence of publication on GitHub."
+}
