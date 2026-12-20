@@ -1,23 +1,23 @@
 # Ambient-temperature accuracy for battery fault separation
 
-Companion code and frozen analysis artifacts for **Ambient-Temperature Accuracy Requirements for Distinguishing Internal Short Circuits From Current-Sensor Offsets in Single Battery Cells**.
+This repository provides code and saved analysis files for **Ambient-Temperature Accuracy Requirements for Distinguishing Internal Short Circuits From Current-Sensor Offsets in Single Battery Cells**.
 
-The study examines a single-cell monitoring problem: distinguishing an internal short circuit (ISC) from a current-sensor offset using electrical and thermal information, with bounded ambient uncertainty and correlated residuals.
+The study examines how to distinguish an internal short circuit (ISC) from a current-sensor offset in a single cell. It uses electrical and thermal information. The analysis considers bounded ambient uncertainty and correlated residuals.
 
 ## Start here
 
 | Review task | Entry point |
 | --- | --- |
-| Understand scope and reproduction stages | [Methods and data](docs/METHODS_AND_DATA.md) |
-| Check the three paper figures | [figures/](figures/) and [plotting data](data/plotting/) |
-| Inspect the numerical/structural implementation | [src/](src/) |
+| Read the methods and data description | [Methods and data](docs/METHODS_AND_DATA.md) |
+| View the three paper figures | [figures/](figures/) and [plotting data](data/plotting/) |
+| Read the model and test code | [src/](src/) |
 | Reproduce counts, intervals, boundaries and budgets | `python -B scripts/reproduce.py` |
-| Inspect the frozen reference tables | [data/reference_results/](data/reference_results/) |
-| Verify downloaded file bytes without scientific packages | `python -B scripts/check_release.py` |
+| View the saved reference results | [data/reference_results/](data/reference_results/) |
+| Check file hashes | `python -B scripts/check_release.py` |
 
 ## Quick reproduction
 
-Use Python 3.12. Dependencies are recorded in [requirements.txt](requirements.txt).
+Use Python 3.12. Dependencies are listed in [requirements.txt](requirements.txt).
 
 ```bash
 python3.12 -m venv .venv
@@ -30,15 +30,15 @@ python -B -m unittest discover -s tests -p 'check_*.py'
 python -B scripts/reproduce.py
 ```
 
-Run commands from the repository root. Generated files go to `outputs/reproduction/`, which is ignored by Git. The script refuses to overwrite an existing output directory; use `--output outputs/another_run` for another run.
+Run these commands from the repository root. Results are saved in `outputs/reproduction/`. Git ignores this directory. For another run, choose a new directory with `--output outputs/another_run`. Existing output directories are not overwritten.
 
-The reproduction command recomputes paired ISC counts, binomial reference intervals, healthy and current-offset false indications, empirical 50% resistance boundaries, conditional GLR boundaries, engineering-budget summaries, Table I, constant-voltage Table II budgets, Figure 2 and Figure 3 plotting data, and the separate rule-threshold check. It compares rebuilt aggregates and plotting data with the frozen reference values and writes `verification.json`.
+The command reproduces the tables and plotting data from saved analysis files. It also checks the design rule using its own threshold. The rebuilt counts, intervals and boundaries are compared with the reference results. The check is saved in `verification.json`.
 
-This is a **saved-score reproduction**. Evaluation scores, design sensitivities and healthy projection matrices are frozen inputs. The command does not fit the original model, regenerate raw measurement residuals, or rerun fault injections. The public release contains the model, residual, covariance and GLR implementations, but does not package the original end-to-end raw-MAT experiment orchestration. Raw-data reproduction is therefore not a one-command capability of this release.
+Raw-data processing and fault injection are not rerun. The model, residual, covariance and GLR functions are included in `src/`. The full workflow from raw MAT files is not included.
 
 ## Main result checks
 
-At an ambient uncertainty half-width of 0.35 degrees Celsius, 30-minute windows and a 100-ohm ISC:
+The following results use 30-minute windows, a 100-ohm ISC and an ambient uncertainty half-width of 0.35 degrees Celsius.
 
 | Method/background | Paired ISC identifications |
 | --- | ---: |
@@ -46,7 +46,7 @@ At an ambient uncertainty half-width of 0.35 degrees Celsius, 30-minute windows 
 | Thermal test, added ambient drop | 10/22 |
 | Electrical test, either background | 1/22 |
 
-At the separate rule-test threshold of approximately 11.9193, the weakest tested ISC accepted by the design rule is identified in 118/127, 119/127 and 118/127 windows for uncertainty half-widths of 0.20, 0.35 and 0.50 degrees Celsius, respectively. These counts use a different threshold from the nominal 1% calibrated comparison.
+The design rule is checked separately at a thermal-test threshold of about 11.9193. Each window uses the weakest tested ISC accepted by the rule. The identification counts are 118/127, 119/127 and 118/127 for uncertainty half-widths of 0.20, 0.35 and 0.50 degrees Celsius, respectively. This threshold differs from those used for the nominal 1% false-alarm comparison.
 
 ## Optional calibration replay
 
@@ -54,16 +54,20 @@ At the separate rule-test threshold of approximately 11.9193, the weakest tested
 python -B scripts/recalibrate.py --output outputs/calibration_replay
 ```
 
-This replays the endpoint Gaussian Monte Carlo calibration from **saved healthy projection matrices**, using the original seed, 262144 samples per null configuration and the upper tolerance order-statistic rule. It writes calibration CSVs without changing frozen inputs. Depending on the machine, it may take substantially longer than aggregate reproduction. Floating-point eigensolvers and library versions can cause small cross-platform differences. This stage does not reconstruct the projection matrices from raw MAT files and is not part of the quick reproduction check.
+This command repeats the Gaussian threshold calibration from saved healthy projection matrices. The null hypothesis uses the positive ambient endpoint. It uses the original seed and 262144 samples for each null configuration. An upper tolerance order statistic accounts for Monte Carlo quantile uncertainty.
+
+The command saves calibration CSV files. The saved inputs remain unchanged. This step can take longer than the table and plotting-data reproduction. Results may differ slightly across library versions and numerical solvers. This command does not rebuild the projection matrices from raw MAT files. It is separate from quick reproduction.
 
 ## Data and interpretation
 
-The measurements are healthy Panasonic 18650PF records from [Mendeley Data, version 1](https://doi.org/10.17632/wykht8y7tg.1). Raw MAT files and row-level measurement time series are not redistributed here. The included CSVs contain model-derived fault scores, calibration statistics and analysis results; NPZ files contain residual autocovariances or reduced healthy projection matrices.
+The healthy Panasonic 18650PF measurements come from [Mendeley Data, version 1](https://doi.org/10.17632/wykht8y7tg.1). Raw MAT files and measurement time series are not included. The CSV files contain fault scores, calibration statistics and analysis results. The NPZ files contain residual autocovariances or healthy projection matrices.
 
-Fault responses are model-generated increments added to measured healthy backgrounds. Prediction and injection share the underlying model. Conditions include known fault onset, reference initialization and a single cell; windows are not independent cell replicates. The nominal 1% calibration target is conditional on the adopted Gaussian model. Real ISC experiments, cross-cell generalization and end-to-end online isolation were not validated.
+Simulated fault responses are added to measured healthy backgrounds. Prediction and fault injection use the same underlying model. The analysis uses known fault onsets and reference initial states. All windows come from one cell. They are not independent cell replicates.
+
+The nominal 1% false-alarm target assumes the adopted Gaussian model. Physical ISC tests, tests on other cells and the full online detection and isolation process remain for future work.
 
 ## Provenance and reuse
 
-[PROVENANCE.json](PROVENANCE.json) records the source snapshot and SHA-256 hashes of copied research artifacts. [MANIFEST.json](MANIFEST.json) covers the public release. The scientific inputs are retained byte-for-byte; the review scripts adapt file paths and omit historical reporting. Figure PDFs are copies of the manuscript illustrations, and generated plotting data are checked numerically.
+[PROVENANCE.json](PROVENANCE.json) lists the source snapshot and hashes of copied research files. [MANIFEST.json](MANIFEST.json) lists hashes for this release. The scientific inputs are copied without changes. The review scripts use the new file paths and omit historical reports. Figure PDFs are copied from the manuscript. The rebuilt plotting data are checked against the saved data.
 
 No third-party packages are bundled. Their own licenses apply. No open-source license is granted for this repository at this stage; public availability does not itself grant unrestricted reuse rights. Record the repository commit when referring to these artifacts.
